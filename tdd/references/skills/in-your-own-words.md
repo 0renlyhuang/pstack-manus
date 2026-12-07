@@ -1,0 +1,16 @@
+# Consolidated upstream files: in-your-own-words
+
+Original paths below are labels, not paths in this package.
+
+
+---
+
+## Original file: skills/in-your-own-words/SKILL.md
+
+---
+name: in-your-own-words
+description: "Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use for /in-your-own-words."
+disable-model-invocation: true
+---
+
+Restate in your own words what you think the user's goals are and what problem they're trying to solve.
