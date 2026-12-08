@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>功能验收看板</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-muted: #f9fafb;
+        --border: #e3e7ee;
+        --border-strong: #cdd4df;
+        --text: #151922;
+        --text-secondary: #4c566a;
+        --text-muted: #7b8496;
+        --primary: #1f5eff;
+        --primary-soft: #eef4ff;
+        --pass: #118a4c;
+        --pass-bg: #eaf8f0;
+        --pass-border: #a6e3c2;
+        --fail: #d92d20;
+        --fail-bg: #fef2f1;
+        --fail-border: #f8b4ae;
+        --adjust: #b86200;
+        --adjust-bg: #fff6e6;
+        --adjust-border: #f5ce8d;
+        --pending: #5c667a;
+        --pending-bg: #f1f3f7;
+        --radius: 12px;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .header-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .title-group h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .round-badge {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--primary-soft);
+        color: var(--primary);
+      }
+
+      .subtitle {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .save-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .save-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--pass);
+      }
+
+      .save-status.saving .save-dot {
+        background: var(--adjust);
+      }
+
+      .save-status.offline .save-dot {
+        background: var(--fail);
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .stats-and-filters {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .filter-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 5px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .filter-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .filter-btn.active {
+        background: var(--text);
+        color: #ffffff;
+        border-color: var(--text);
+      }
+
+      .filter-btn .count {
+        margin-left: 5px;
+        opacity: 0.78;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .search-input {
+        width: 210px;
+        padding: 6px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 13px;
+        background: var(--surface);
+        color: var(--text);
+      }
+
+      .search-input:focus {
+        outline: 2px solid rgba(31, 94, 255, 0.22);
+        border-color: var(--primary);
+      }
+
+      .action-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .action-btn:hover {
+        background: var(--surface-muted);
+        border-color: var(--border-strong);
+      }
+
+      .action-btn.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+      }
+
+      .action-btn.primary:hover {
+        background: #174de0;
+      }
+
+      .progress-track {
+        height: 4px;
+        width: 100%;
+        background: #e9edf3;
+        border-radius: 999px;
+        overflow: hidden;
+        display: flex;
+      }
+
+      .progress-seg {
+        height: 100%;
+        transition: width 0.25s ease;
+      }
+
+      .progress-pass {
+        background: var(--pass);
+      }
+
+      .progress-adjust {
+        background: #e8961b;
+      }
+
+      .progress-fail {
+        background: var(--fail);
+      }
+
+      .container {
+        max-width: 1480px;
+        margin: 20px auto 64px;
+        padding: 0 24px;
+      }
+
+      .banner {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .banner code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        background: var(--pending-bg);
+        padding: 2px 6px;
+        border-radius: 5px;
+        color: var(--text);
+      }
+
+      .table-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      table.review-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      table.review-table thead th {
+        text-align: left;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-secondary);
+        background: var(--surface-muted);
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px;
+      }
+
+      table.review-table th.col-spec {
+        width: 31%;
+      }
+
+      table.review-table th.col-evidence {
+        width: 41%;
+      }
+
+      table.review-table th.col-verdict {
+        width: 28%;
+      }
+
+      table.review-table tbody tr {
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s ease;
+      }
+
+      table.review-table tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      table.review-table tbody tr.row-pass {
+        background: #fcfefd;
+      }
+
+      table.review-table tbody tr.row-fail {
+        background: #fffafa;
+      }
+
+      table.review-table tbody tr.row-adjust {
+        background: #fffdf8;
+      }
+
+      table.review-table td {
+        vertical-align: top;
+        padding: 18px 16px;
+      }
+
+      .feature-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+
+      .fid {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--text);
+        color: #ffffff;
+        padding: 2px 7px;
+        border-radius: 6px;
+      }
+
+      .tag {
+        font-size: 11.5px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: var(--pending-bg);
+        color: var(--text-secondary);
+      }
+
+      .tag-surface {
+        background: #eef2ff;
+        color: #3849c7;
+        text-transform: uppercase;
+      }
+
+      .tag-reverified {
+        background: #e6f4ff;
+        color: #0958d9;
+      }
+
+      .feature-title {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .feature-req {
+        margin: 0 0 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .spec-block {
+        margin-top: 8px;
+        font-size: 12.5px;
+      }
+
+      .spec-label {
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 3px;
+      }
+
+      .steps-list {
+        margin: 2px 0 8px;
+        padding-left: 18px;
+        color: var(--text-secondary);
+      }
+
+      .steps-list li {
+        margin-bottom: 2px;
+      }
+
+      .expected-box {
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        color: var(--text);
+        font-size: 12.5px;
+      }
+
+      .auto-check {
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 9px;
+        border-radius: 7px;
+      }
+
+      .auto-check.ok {
+        background: var(--pass-bg);
+        color: var(--pass);
+      }
+
+      .auto-check.bad {
+        background: var(--fail-bg);
+        color: var(--fail);
+      }
+
+      .auto-details {
+        margin: 6px 0 0;
+        padding-left: 16px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .media-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .media-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: #0f131a;
+      }
+
+      .media-card-header {
+        background: var(--surface-muted);
+        border-bottom: 1px solid var(--border);
+        padding: 6px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .media-card video {
+        display: block;
+        width: 100%;
+        max-height: 300px;
+        background: #000000;
+      }
+
+      .shot-row {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+      }
+
+      .shot-thumb {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--surface-muted);
+        cursor: zoom-in;
+      }
+
+      .shot-thumb img {
+        display: block;
+        width: 100%;
+        max-height: 220px;
+        object-fit: contain;
+        background: #f1f3f7;
+      }
+
+      .missing-media {
+        padding: 18px;
+        border: 1px dashed var(--border-strong);
+        border-radius: 10px;
+        color: var(--text-muted);
+        font-size: 12.5px;
+        text-align: center;
+        background: var(--surface-muted);
+      }
+
+      .terminal-details {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-muted);
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .terminal-details summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .terminal-details pre {
+        margin: 8px 0 2px;
+        padding: 10px;
+        border-radius: 6px;
+        background: #141821;
+        color: #e6edf7;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11.5px;
+        max-height: 220px;
+      }
+
+      .verdict-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .verdict-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 700;
+        padding: 9px 6px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+        text-align: center;
+      }
+
+      .verdict-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--text);
+      }
+
+      .verdict-btn.pass.selected {
+        background: var(--pass-bg);
+        color: var(--pass);
+        border-color: var(--pass-border);
+        box-shadow: inset 0 0 0 1px var(--pass-border);
+      }
+
+      .verdict-btn.fail.selected {
+        background: var(--fail-bg);
+        color: var(--fail);
+        border-color: var(--fail-border);
+        box-shadow: inset 0 0 0 1px var(--fail-border);
+      }
+
+      .verdict-btn.adjust.selected {
+        background: var(--adjust-bg);
+        color: var(--adjust);
+        border-color: var(--adjust-border);
+        box-shadow: inset 0 0 0 1px var(--adjust-border);
+      }
+
+      .comment-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+      }
+
+      .comment-input {
+        width: 100%;
+        min-height: 112px;
+        resize: vertical;
+        padding: 10px 11px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text);
+        background: var(--surface);
+      }
+
+      .comment-input:focus {
+        outline: 2px solid rgba(31, 94, 255, 0.2);
+        border-color: var(--primary);
+      }
+
+      .comment-input.needs-reason {
+        border-color: var(--fail-border);
+        background: #fffdfd;
+      }
+
+      .verdict-meta {
+        margin-top: 8px;
+        font-size: 11.5px;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .history-box {
+        margin-top: 10px;
+        border-top: 1px dashed var(--border);
+        padding-top: 8px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .history-box div {
+        margin-top: 4px;
+      }
+
+      .empty-state {
+        padding: 48px 24px;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      .lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(10, 14, 23, 0.84);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+      }
+
+      .lightbox.open {
+        display: flex;
+      }
+
+      .lightbox-inner {
+        max-width: 94vw;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .lightbox img {
+        max-width: 92vw;
+        max-height: 82vh;
+        border-radius: 10px;
+        box-shadow: var(--shadow-md);
+        background: #ffffff;
+      }
+
+      .lightbox-caption {
+        color: #f3f5f8;
+        font-size: 13px;
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 120;
+        background: #151922;
+        color: #ffffff;
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        box-shadow: var(--shadow-md);
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: all 0.2s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 1120px) {
+        table.review-table,
+        table.review-table thead,
+        table.review-table tbody,
+        table.review-table tr,
+        table.review-table td {
+          display: block;
+          width: 100%;
+        }
+
+        table.review-table thead {
+          display: none;
+        }
+
+        table.review-table tbody tr {
+          padding: 12px 0;
+        }
+
+        table.review-table td {
+          padding: 10px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="header-row">
+          <div class="title-group">
+            <h1>
+              <span id="project-title">功能验收看板</span>
+              <span class="round-badge" id="round-badge">第 1 轮验收</span>
+            </h1>
+            <p class="subtitle" id="project-summary">逐项检查每个功能点的操作录屏与 UI 截图，勾选结论并填写问题说明，系统将实时自动保存到本地。</p>
+          </div>
+          <div class="save-status" id="save-status">
+            <span class="save-dot"></span>
+            <span id="save-status-text">准备就绪</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="stats-and-filters" id="filter-bar"></div>
+          <div class="toolbar-actions">
+            <input
+              type="search"
+              class="search-input"
+              id="search-input"
+              placeholder="搜索功能 ID / 名称 / 备注..."
+            />
+            <button type="button" class="action-btn" id="btn-copy-md">复制反馈 Markdown</button>
+            <button type="button" class="action-btn" id="btn-download-json">导出 JSON</button>
+            <button type="button" class="action-btn primary" id="btn-save-now">立即保存</button>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-label="验收进度">
+          <div class="progress-seg progress-pass" id="bar-pass" style="width: 0%"></div>
+          <div class="progress-seg progress-adjust" id="bar-adjust" style="width: 0%"></div>
+          <div class="progress-seg progress-fail" id="bar-fail" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="banner">
+        <div>
+          验收结果自动写入：<code id="feedback-path">acceptance/acceptance-feedback.json</code>。勾选并填写完不符合预期的点后，直接回对话说 <strong>「验收完了」</strong> 即可按反馈批量修复。
+        </div>
+        <div id="progress-text">进度：0 / 0</div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th class="col-spec">功能点与验收标准</th>
+              <th class="col-evidence">操作录屏与 UI 截图证据</th>
+              <th class="col-verdict">验收结论与不符合预期说明</th>
+            </tr>
+          </thead>
+          <tbody id="review-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图预览">
+      <div class="lightbox-inner">
+        <img id="lightbox-img" alt="截图放大预览" />
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      window.__INITIAL_DATA__ = /*__INITIAL_DATA__*/ null;
+    </script>
+    <script>
+      (function () {
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        const state = {
+          plan: { project: '功能验收', summary: '', features: [] },
+          evidence: { round: 1, items: {}, updatedIds: [] },
+          feedback: { project: '', round: 1, updatedAt: '', summary: {}, items: {} },
+          feedbackPath: 'acceptance/acceptance-feedback.json',
+          filter: 'all',
+          query: '',
+          dirty: false,
+          saveTimer: null,
+        };
+
+        const els = {
+          title: document.getElementById('project-title'),
+          roundBadge: document.getElementById('round-badge'),
+          summary: document.getElementById('project-summary'),
+          saveStatus: document.getElementById('save-status'),
+          saveStatusText: document.getElementById('save-status-text'),
+          filterBar: document.getElementById('filter-bar'),
+          searchInput: document.getElementById('search-input'),
+          feedbackPath: document.getElementById('feedback-path'),
+          progressText: document.getElementById('progress-text'),
+          tbody: document.getElementById('review-tbody'),
+          barPass: document.getElementById('bar-pass'),
+          barAdjust: document.getElementById('bar-adjust'),
+          barFail: document.getElementById('bar-fail'),
+          lightbox: document.getElementById('lightbox'),
+          lightboxImg: document.getElementById('lightbox-img'),
+          lightboxCaption: document.getElementById('lightbox-caption'),
+          toast: document.getElementById('toast'),
+          btnCopyMd: document.getElementById('btn-copy-md'),
+          btnDownloadJson: document.getElementById('btn-download-json'),
+          btnSaveNow: document.getElementById('btn-save-now'),
+        };
+
+        function escapeHtml(str) {
+          return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function formatTime(iso) {
+          if (!iso) return '';
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return '';
+          return d.toLocaleTimeString('zh-CN', { hour12: false });
+        }
+
+        function showToast(msg) {
+          els.toast.textContent = msg;
+          els.toast.classList.add('show');
+          clearTimeout(showToast._t);
+          showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2200);
+        }
+
+        function setSaveBadge(mode, text) {
+          els.saveStatus.className = 'save-status ' + (mode || '');
+          els.saveStatusText.textContent = text;
+        }
+
+        function getStorageKey() {
+          return 'acceptance_feedback_' + (state.plan.project || 'default');
+        }
+
+        function computeSummary() {
+          const features = state.plan.features || [];
+          const summary = { total: features.length, pass: 0, fail: 0, adjust: 0, pending: 0 };
+          for (const f of features) {
+            const item = state.feedback.items[f.id] || { status: 'pending' };
+            const st = item.status || 'pending';
+            if (summary[st] !== undefined) summary[st] += 1;
+            else summary.pending += 1;
+          }
+          return summary;
+        }
+
+        function ensureFeedbackDefaults() {
+          const round = state.evidence.round || 1;
+          state.feedback.project = state.plan.project || state.feedback.project || '';
+          state.feedback.round = round;
+          state.feedback.items = state.feedback.items || {};
+          for (const f of state.plan.features || []) {
+            if (!state.feedback.items[f.id]) {
+              state.feedback.items[f.id] = {
+                id: f.id,
+                status: 'pending',
+                comment: '',
+                updatedAt: '',
+                round,
+                history: [],
+              };
+            }
+          }
+          state.feedback.summary = computeSummary();
+        }
+
+        function buildPayload() {
+          state.feedback.project = state.plan.project || '';
+          state.feedback.round = state.evidence.round || 1;
+          state.feedback.updatedAt = new Date().toISOString();
+          state.feedback.summary = computeSummary();
+          return state.feedback;
+        }
+
+        async function saveFeedback(immediate = false) {
+          clearTimeout(state.saveTimer);
+          const payload = buildPayload();
+          try {
+            localStorage.setItem(getStorageKey(), JSON.stringify(payload));
+          } catch (_) {}
+
+          if (!isHttp) {
+            state.dirty = false;
+            setSaveBadge('offline', '离线暂存浏览器（请点击导出 JSON）');
+            if (immediate) showToast('已暂存至浏览器，离线打开时请点击「导出 JSON」或「复制反馈 Markdown」');
+            return;
+          }
+
+          setSaveBadge('saving', '正在保存到本地文件...');
+          try {
+            const res = await fetch('/api/feedback', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            state.dirty = false;
+            setSaveBadge('', '已自动落盘保存 (' + formatTime(data.savedAt || payload.updatedAt) + ')');
+            if (immediate) showToast('验收反馈已保存到本地文件');
+          } catch (err) {
+            setSaveBadge('offline', '本地保存服务未连接，已暂存浏览器');
+            if (immediate) showToast('本地服务不可达，请改用「导出 JSON」');
+          }
+        }
+
+        function scheduleSave() {
+          state.dirty = true;
+          setSaveBadge('saving', '有未保存更改...');
+          clearTimeout(state.saveTimer);
+          state.saveTimer = setTimeout(() => saveFeedback(false), 300);
+        }
+
+        function renderProgressAndFilters() {
+          const s = computeSummary();
+          const updatedSet = new Set(state.evidence.updatedIds || []);
+          const pctPass = s.total ? (s.pass / s.total) * 100 : 0;
+          const pctAdjust = s.total ? (s.adjust / s.total) * 100 : 0;
+          const pctFail = s.total ? (s.fail / s.total) * 100 : 0;
+
+          els.barPass.style.width = pctPass + '%';
+          els.barAdjust.style.width = pctAdjust + '%';
+          els.barFail.style.width = pctFail + '%';
+
+          const reviewed = s.pass + s.fail + s.adjust;
+          els.progressText.textContent = `已验收 ${reviewed} / ${s.total}（通过 ${s.pass} · 不通过 ${s.fail} · 需调整 ${s.adjust} · 待验收 ${s.pending}）`;
+
+          const filters = [
+            { key: 'all', label: '全部', count: s.total },
+            { key: 'pending', label: '待验收', count: s.pending },
+            { key: 'fail', label: '不符合预期', count: s.fail },
+            { key: 'adjust', label: '需调整', count: s.adjust },
+            { key: 'pass', label: '符合预期', count: s.pass },
+          ];
+          if ((state.evidence.round || 1) > 1 && updatedSet.size > 0) {
+            filters.splice(1, 0, { key: 'reverified', label: '本轮重录', count: updatedSet.size });
+          }
+
+          els.filterBar.innerHTML = filters
+            .map(
+              (f) =>
+                `<button type="button" class="filter-btn ${state.filter === f.key ? 'active' : ''}" data-filter="${f.key}">${f.label}<span class="count">${f.count}</span></button>`
+            )
+            .join('');
+        }
+
+        function matchesFilter(feature) {
+          const fb = state.feedback.items[feature.id] || { status: 'pending', comment: '' };
+          const updatedSet = new Set(state.evidence.updatedIds || []);
+
+          if (state.filter === 'reverified' && !updatedSet.has(feature.id)) return false;
+          if (['pending', 'pass', 'fail', 'adjust'].includes(state.filter) && (fb.status || 'pending') !== state.filter) {
+            return false;
+          }
+
+          const q = state.query.trim().toLowerCase();
+          if (q) {
+            const hay = [
+              feature.id,
+              feature.category,
+              feature.surface,
+              feature.title,
+              feature.requirement,
+              feature.expected,
+              fb.comment,
+            ]
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }
+
+        function mediaUrl(relPath, cacheBust) {
+          if (!relPath) return '';
+          if (!isHttp) return relPath;
+          const sep = relPath.includes('?') ? '&' : '?';
+          return '/' + relPath.replace(/^\/+/, '') + (cacheBust ? `${sep}t=${encodeURIComponent(cacheBust)}` : '');
+        }
+
+        function renderRows() {
+          const features = (state.plan.features || []).filter(matchesFilter);
+          const updatedSet = new Set(state.evidence.updatedIds || []);
+          const round = state.evidence.round || 1;
+
+          if (!features.length) {
+            els.tbody.innerHTML = `<tr><td colspan="3"><div class="empty-state">当前筛选条件下没有功能点。</div></td></tr>`;
+            return;
+          }
+
+          els.tbody.innerHTML = features
+            .map((f) => {
+              const ev = (state.evidence.items && state.evidence.items[f.id]) || null;
+              const fb = state.feedback.items[f.id] || { status: 'pending', comment: '', updatedAt: '', history: [] };
+              const st = fb.status || 'pending';
+              const isReverified = round > 1 && updatedSet.has(f.id);
+              const bust = ev && ev.recordedAt ? ev.recordedAt : '';
+
+              const stepsHtml = Array.isArray(f.steps) && f.steps.length
+                ? `<div class="spec-block"><div class="spec-label">操作步骤</div><ol class="steps-list">${f.steps
+                    .map((s) => `<li>${escapeHtml(s)}</li>`)
+                    .join('')}</ol></div>`
+                : '';
+
+              const preHtml = f.preconditions
+                ? `<div class="spec-block"><div class="spec-label">前置条件</div><div style="color:var(--text-secondary)">${escapeHtml(
+                    f.preconditions
+                  )}</div></div>`
+                : '';
+
+              let autoHtml = '';
+              if (ev && ev.autoCheck) {
+                const ok = !!ev.autoCheck.passed;
+                const details = Array.isArray(ev.autoCheck.details) && ev.autoCheck.details.length
+                  ? `<ul class="auto-details">${ev.autoCheck.details
+                      .map((d) => `<li>${d.passed ? '✓' : '✕'} ${escapeHtml(d.message)}</li>`)
+                      .join('')}</ul>`
+                  : '';
+                autoHtml = `
+                  <div class="auto-check ${ok ? 'ok' : 'bad'}">${ok ? '✓ 自动校验通过' : '✕ 自动校验失败'} · ${escapeHtml(
+                  ev.autoCheck.summary || ''
+                )}</div>
+                  ${details}
+                `;
+              }
+
+              let evidenceHtml = '';
+              if (ev && (ev.videoPath || ev.screenshotPath)) {
+                const videoBlock = ev.videoPath
+                  ? `<div class="media-card">
+                      <div class="media-card-header">
+                        <span>操作录屏${ev.durationSec ? ` (${ev.durationSec}s)` : ''}</span>
+                        <span>${ev.recordedAt ? '录制于 ' + formatTime(ev.recordedAt) : ''}</span>
+                      </div>
+                      <video controls playsinline preload="metadata" src="${escapeHtml(mediaUrl(ev.videoPath, bust))}"></video>
+                    </div>`
+                  : '';
+
+                const shotBlock = ev.screenshotPath
+                  ? `<div class="shot-thumb" data-lightbox-src="${escapeHtml(
+                      mediaUrl(ev.screenshotPath, bust)
+                    )}" data-lightbox-title="${escapeHtml(f.id + ' · ' + f.title)}">
+                      <div class="media-card-header">
+                        <span>结果截图（点击放大）</span>
+                        <span>PNG</span>
+                      </div>
+                      <img loading="lazy" src="${escapeHtml(mediaUrl(ev.screenshotPath, bust))}" alt="${escapeHtml(
+                      f.title
+                    )} 截图" />
+                    </div>`
+                  : '';
+
+                const terminalBlock = ev.terminalOutput
+                  ? `<details class="terminal-details"><summary>查看原始命令行 / 接口输出</summary><pre>${escapeHtml(
+                      ev.terminalOutput
+                    )}</pre></details>`
+                  : '';
+
+                evidenceHtml = `<div class="media-stack">${videoBlock}${shotBlock ? `<div class="shot-row">${shotBlock}</div>` : ''}${terminalBlock}</div>`;
+              } else {
+                evidenceHtml = `<div class="missing-media">暂未采集到录屏或截图证据${
+                  ev && ev.captureNotes ? `<br/><br/>说明：${escapeHtml(ev.captureNotes)}` : ''
+                }</div>`;
+              }
+
+              const historyHtml =
+                Array.isArray(fb.history) && fb.history.length
+                  ? `<div class="history-box"><strong>历史轮次记录：</strong>${fb.history
+                      .map(
+                        (h) =>
+                          `<div>第 ${h.round} 轮 · ${escapeHtml(statusLabel(h.status))}${
+                            h.comment ? `：${escapeHtml(h.comment)}` : ''
+                          }</div>`
+                      )
+                      .join('')}</div>`
+                  : '';
+
+              const needsReason = (st === 'fail' || st === 'adjust') && !(fb.comment || '').trim();
+
+              return `
+                <tr class="row-${st}" data-id="${escapeHtml(f.id)}">
+                  <td>
+                    <div class="feature-meta">
+                      <span class="fid">${escapeHtml(f.id)}</span>
+                      ${f.category ? `<span class="tag">${escapeHtml(f.category)}</span>` : ''}
+                      ${f.surface ? `<span class="tag tag-surface">${escapeHtml(f.surface)}</span>` : ''}
+                      ${isReverified ? `<span class="tag tag-reverified">本轮已重录</span>` : ''}
+                    </div>
+                    <h2 class="feature-title">${escapeHtml(f.title)}</h2>
+                    ${f.requirement ? `<p class="feature-req">${escapeHtml(f.requirement)}</p>` : ''}
+                    ${preHtml}
+                    ${stepsHtml}
+                    ${
+                      f.expected
+                        ? `<div class="spec-block"><div class="spec-label">预期结果</div><div class="expected-box">${escapeHtml(
+                            f.expected
+                          )}</div></div>`
+                        : ''
+                    }
+                    ${autoHtml}
+                  </td>
+                  <td>${evidenceHtml}</td>
+                  <td>
+                    <div class="verdict-buttons">
+                      <button type="button" class="verdict-btn pass ${st === 'pass' ? 'selected' : ''}" data-action="status" data-id="${escapeHtml(
+                f.id
+              )}" data-value="pass">✓ 符合预期</button>
+                      <button type="button" class="verdict-btn fail ${st === 'fail' ? 'selected' : ''}" data-action="status" data-id="${escapeHtml(
+                f.id
+              )}" data-value="fail">✕ 不符合</button>
+                      <button type="button" class="verdict-btn adjust ${st === 'adjust' ? 'selected' : ''}" data-action="status" data-id="${escapeHtml(
+                f.id
+              )}" data-value="adjust">✎ 需调整</button>
+                    </div>
+                    <div class="comment-label">
+                      <span>不符合预期的点 / 修改意见</span>
+                      ${needsReason ? '<span style="color:var(--fail)">建议补充具体问题</span>' : ''}
+                    </div>
+                    <textarea
+                      class="comment-input ${needsReason ? 'needs-reason' : ''}"
+                      data-action="comment"
+                      data-id="${escapeHtml(f.id)}"
+                      placeholder="若符合预期可留空；若不符合预期，请写清楚现象与期望行为，例如：点击后数值未刷新、按钮位置偏移等..."
+                    >${escapeHtml(fb.comment || '')}</textarea>
+                    <div class="verdict-meta">
+                      <span>当前状态：${escapeHtml(statusLabel(st))}</span>
+                      <span>${fb.updatedAt ? '更新于 ' + formatTime(fb.updatedAt) : '未填写'}</span>
+                    </div>
+                    ${historyHtml}
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+        }
+
+        function statusLabel(st) {
+          if (st === 'pass') return '符合预期';
+          if (st === 'fail') return '不符合预期';
+          if (st === 'adjust') return '需调整';
+          return '待验收';
+        }
+
+        function generateMarkdownSummary() {
+          const s = computeSummary();
+          const lines = [
+            `# ${state.plan.project || '项目'} 第 ${state.evidence.round || 1} 轮功能验收反馈`,
+            '',
+            `- 统计：共 ${s.total} 项 | 符合预期 ${s.pass} | 不符合预期 ${s.fail} | 需调整 ${s.adjust} | 待验收 ${s.pending}`,
+            `- 更新时间：${new Date().toLocaleString('zh-CN', { hour12: false })}`,
+            '',
+            '## 需要修复 / 调整的项',
+            '',
+          ];
+
+          const issues = (state.plan.features || []).filter((f) => {
+            const st = (state.feedback.items[f.id] || {}).status;
+            return st === 'fail' || st === 'adjust';
+          });
+
+          if (!issues.length) {
+            lines.push('暂无不符合预期或需调整的项。');
+          } else {
+            for (const f of issues) {
+              const fb = state.feedback.items[f.id];
+              lines.push(`- **[${f.id}] ${f.title}**（${statusLabel(fb.status)}）：${(fb.comment || '未填写具体说明').trim()}`);
+            }
+          }
+
+          lines.push('', '## 全量明细', '', '| ID | 功能点 | 端类型 | 结论 | 备注 |', '| --- | --- | --- | --- | --- |');
+          for (const f of state.plan.features || []) {
+            const fb = state.feedback.items[f.id] || { status: 'pending', comment: '' };
+            const note = (fb.comment || '').replace(/\n+/g, ' ').replace(/\|/g, '\\|');
+            lines.push(`| ${f.id} | ${f.title} | ${f.surface || '-'} | ${statusLabel(fb.status)} | ${note} |`);
+          }
+          return lines.join('\n');
+        }
+
+        els.filterBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-filter]');
+          if (!btn) return;
+          state.filter = btn.dataset.filter;
+          renderProgressAndFilters();
+          renderRows();
+        });
+
+        els.searchInput.addEventListener('input', (e) => {
+          state.query = e.target.value;
+          renderRows();
+        });
+
+        els.tbody.addEventListener('click', (e) => {
+          const statusBtn = e.target.closest('button[data-action="status"]');
+          if (statusBtn) {
+            const id = statusBtn.dataset.id;
+            const val = statusBtn.dataset.value;
+            const item = state.feedback.items[id];
+            item.status = item.status === val ? 'pending' : val;
+            item.updatedAt = new Date().toISOString();
+            item.round = state.evidence.round || 1;
+            renderProgressAndFilters();
+            renderRows();
+            scheduleSave();
+            return;
+          }
+
+          const thumb = e.target.closest('[data-lightbox-src]');
+          if (thumb) {
+            els.lightboxImg.src = thumb.dataset.lightboxSrc;
+            els.lightboxCaption.textContent = thumb.dataset.lightboxTitle || '';
+            els.lightbox.classList.add('open');
+          }
+        });
+
+        els.tbody.addEventListener('input', (e) => {
+          const ta = e.target.closest('textarea[data-action="comment"]');
+          if (!ta) return;
+          const id = ta.dataset.id;
+          const item = state.feedback.items[id];
+          item.comment = ta.value;
+          item.updatedAt = new Date().toISOString();
+          item.round = state.evidence.round || 1;
+          ta.classList.toggle('needs-reason', (item.status === 'fail' || item.status === 'adjust') && !ta.value.trim());
+          scheduleSave();
+        });
+
+        els.tbody.addEventListener(
+          'blur',
+          (e) => {
+            if (e.target.matches('textarea[data-action="comment"]') && state.dirty) {
+              saveFeedback(false);
+            }
+          },
+          true
+        );
+
+        els.lightbox.addEventListener('click', () => {
+          els.lightbox.classList.remove('open');
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && els.lightbox.classList.contains('open')) {
+            els.lightbox.classList.remove('open');
+          }
+        });
+
+        els.btnSaveNow.addEventListener('click', () => saveFeedback(true));
+
+        els.btnCopyMd.addEventListener('click', async () => {
+          const md = generateMarkdownSummary();
+          try {
+            await navigator.clipboard.writeText(md);
+            showToast('已复制 Markdown 验收反馈到剪贴板');
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = md;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('已复制 Markdown 验收反馈');
+          }
+        });
+
+        els.btnDownloadJson.addEventListener('click', () => {
+          const payload = buildPayload();
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'acceptance-feedback.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('已导出 acceptance-feedback.json');
+        });
+
+        window.addEventListener('beforeunload', () => {
+          if (state.dirty && isHttp && navigator.sendBeacon) {
+            const blob = new Blob([JSON.stringify(buildPayload())], { type: 'application/json' });
+            navigator.sendBeacon('/api/feedback', blob);
+          }
+        });
+
+        async function boot() {
+          let initial = window.__INITIAL_DATA__;
+          if (isHttp) {
+            try {
+              const res = await fetch('/api/state', { cache: 'no-store' });
+              if (res.ok) initial = await res.json();
+            } catch (_) {}
+          }
+          if (initial) {
+            state.plan = initial.plan || state.plan;
+            state.evidence = initial.evidence || state.evidence;
+            state.feedback = initial.feedback || state.feedback;
+            state.feedbackPath = initial.feedbackPath || state.feedbackPath;
+          }
+
+          if (!isHttp) {
+            try {
+              const cached = localStorage.getItem(getStorageKey());
+              if (cached) {
+                const parsed = JSON.parse(cached);
+                if (parsed && parsed.items) state.feedback = parsed;
+              }
+            } catch (_) {}
+            setSaveBadge('offline', '离线打开模式（勾选结果暂存浏览器，可导出 JSON）');
+          } else {
+            const t = state.feedback.updatedAt ? formatTime(state.feedback.updatedAt) : '';
+            setSaveBadge('', t ? `本地自动保存已连接（上次 ${t}）` : '本地自动保存已连接');
+          }
+
+          ensureFeedbackDefaults();
+          document.title = `${state.plan.project || '功能'} · 第 ${state.evidence.round || 1} 轮验收看板`;
+          els.title.textContent = `${state.plan.project || '项目'} 功能验收看板`;
+          els.roundBadge.textContent = `第 ${state.evidence.round || 1} 轮验收`;
+          if (state.plan.summary) els.summary.textContent = state.plan.summary;
+          els.feedbackPath.textContent = state.feedbackPath;
+
+          renderProgressAndFilters();
+          renderRows();
+        }
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>
